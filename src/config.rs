@@ -109,6 +109,12 @@ pub struct Config {
     /// Constraints on last modification time of files
     pub time_constraints: Vec<TimeFilter>,
 
+    /// Constraints on creation time of files
+    pub created_constraints: Vec<TimeFilter>,
+
+    /// Constraints on last access time of files
+    pub accessed_constraints: Vec<TimeFilter>,
+
     #[cfg(unix)]
     /// User/group ownership constraint
     pub owner_constraint: Option<OwnerFilter>,

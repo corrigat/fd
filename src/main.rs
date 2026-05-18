@@ -247,6 +247,8 @@ fn construct_config(mut opts: Opts, pattern_regexps: &[String]) -> Result<Config
 
     let size_limits = std::mem::take(&mut opts.size);
     let time_constraints = extract_time_constraints(&opts)?;
+    let created_constraints = extract_created_constraints(&opts)?;
+    let accessed_constraints = extract_accessed_constraints(&opts)?;
     #[cfg(unix)]
     let owner_constraint: Option<OwnerFilter> = opts.owner.and_then(OwnerFilter::filter_ignore);
 
@@ -363,6 +365,8 @@ fn construct_config(mut opts: Opts, pattern_regexps: &[String]) -> Result<Config
         ignore_files: std::mem::take(&mut opts.ignore_file),
         size_constraints: size_limits,
         time_constraints,
+        created_constraints,
+        accessed_constraints,
         #[cfg(unix)]
         owner_constraint,
         show_filesystem_errors: opts.show_errors,
@@ -498,6 +502,56 @@ fn extract_time_constraints(opts: &Opts) -> Result<Vec<TimeFilter>> {
         }
     }
     Ok(time_constraints)
+}
+
+fn extract_created_constraints(opts: &Opts) -> Result<Vec<TimeFilter>> {
+    let mut created_constraints: Vec<TimeFilter> = Vec::new();
+    if let Some(ref t) = opts.created_within {
+        if let Some(f) = TimeFilter::after(t) {
+            created_constraints.push(f);
+        } else {
+            return Err(anyhow!(
+                "'{}' is not a valid date or duration. See 'fd --help'.",
+                t
+            ));
+        }
+    }
+    if let Some(ref t) = opts.created_before {
+        if let Some(f) = TimeFilter::before(t) {
+            created_constraints.push(f);
+        } else {
+            return Err(anyhow!(
+                "'{}' is not a valid date or duration. See 'fd --help'.",
+                t
+            ));
+        }
+    }
+    Ok(created_constraints)
+}
+
+fn extract_accessed_constraints(opts: &Opts) -> Result<Vec<TimeFilter>> {
+    let mut accessed_constraints: Vec<TimeFilter> = Vec::new();
+    if let Some(ref t) = opts.accessed_within {
+        if let Some(f) = TimeFilter::after(t) {
+            accessed_constraints.push(f);
+        } else {
+            return Err(anyhow!(
+                "'{}' is not a valid date or duration. See 'fd --help'.",
+                t
+            ));
+        }
+    }
+    if let Some(ref t) = opts.accessed_before {
+        if let Some(f) = TimeFilter::before(t) {
+            accessed_constraints.push(f);
+        } else {
+            return Err(anyhow!(
+                "'{}' is not a valid date or duration. See 'fd --help'.",
+                t
+            ));
+        }
+    }
+    Ok(accessed_constraints)
 }
 
 fn ensure_use_hidden_option_for_leading_dot_pattern(

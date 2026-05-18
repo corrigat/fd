@@ -600,6 +600,38 @@ impl WorkerState {
                     }
                 }
 
+                // Filter out unwanted creation times
+                if !config.created_constraints.is_empty() {
+                    let mut matched = false;
+                    if let Some(metadata) = entry.metadata()
+                        && let Ok(created) = metadata.created()
+                    {
+                        matched = config
+                            .created_constraints
+                            .iter()
+                            .all(|tf| tf.applies_to(&created));
+                    }
+                    if !matched {
+                        return WalkState::Continue;
+                    }
+                }
+
+                // Filter out unwanted access times
+                if !config.accessed_constraints.is_empty() {
+                    let mut matched = false;
+                    if let Some(metadata) = entry.metadata()
+                        && let Ok(accessed) = metadata.accessed()
+                    {
+                        matched = config
+                            .accessed_constraints
+                            .iter()
+                            .all(|tf| tf.applies_to(&accessed));
+                    }
+                    if !matched {
+                        return WalkState::Continue;
+                    }
+                }
+
                 if config.is_printing()
                     && let Some(ls_colors) = &config.ls_colors
                 {

@@ -443,6 +443,80 @@ pub struct Opts {
     )]
     pub changed_before: Option<String>,
 
+    /// Filter results based on the file creation time. Files with creation times
+    /// greater than the argument are returned. The argument can be provided
+    /// as a specific point in time (YYYY-MM-DD HH:MM:SS or @timestamp) or as a duration (10h, 1d, 35min).
+    /// If the time is not specified, it defaults to 00:00:00.
+    /// '--created-newer-than' can be used as an alias.
+    ///
+    /// Note: creation time is not available on all platforms and filesystems.
+    ///
+    /// Examples:
+    /// {n}    --created-within 2weeks
+    /// {n}    --created-newer-than '2018-10-27 10:00:00'
+    #[arg(
+        long,
+        alias("created-newer-than"),
+        value_name = "date|dur",
+        help = "Filter by file creation time (newer than)",
+        long_help
+    )]
+    pub created_within: Option<String>,
+
+    /// Filter results based on the file creation time. Files with creation times
+    /// less than the argument are returned. The argument can be provided
+    /// as a specific point in time (YYYY-MM-DD HH:MM:SS or @timestamp) or as a duration (10h, 1d, 35min).
+    /// '--created-older-than' can be used as an alias.
+    ///
+    /// Note: creation time is not available on all platforms and filesystems.
+    ///
+    /// Examples:
+    /// {n}    --created-before '2018-10-27 10:00:00'
+    /// {n}    --created-older-than 2weeks
+    #[arg(
+        long,
+        alias("created-older-than"),
+        value_name = "date|dur",
+        help = "Filter by file creation time (older than)",
+        long_help
+    )]
+    pub created_before: Option<String>,
+
+    /// Filter results based on the file access time. Files with access times
+    /// greater than the argument are returned. The argument can be provided
+    /// as a specific point in time (YYYY-MM-DD HH:MM:SS or @timestamp) or as a duration (10h, 1d, 35min).
+    /// If the time is not specified, it defaults to 00:00:00.
+    /// '--accessed-newer-than' can be used as an alias.
+    ///
+    /// Examples:
+    /// {n}    --accessed-within 2weeks
+    /// {n}    --accessed-newer-than '2018-10-27 10:00:00'
+    #[arg(
+        long,
+        alias("accessed-newer-than"),
+        value_name = "date|dur",
+        help = "Filter by file access time (newer than)",
+        long_help
+    )]
+    pub accessed_within: Option<String>,
+
+    /// Filter results based on the file access time. Files with access times
+    /// less than the argument are returned. The argument can be provided
+    /// as a specific point in time (YYYY-MM-DD HH:MM:SS or @timestamp) or as a duration (10h, 1d, 35min).
+    /// '--accessed-older-than' can be used as an alias.
+    ///
+    /// Examples:
+    /// {n}    --accessed-before '2018-10-27 10:00:00'
+    /// {n}    --accessed-older-than 2weeks
+    #[arg(
+        long,
+        alias("accessed-older-than"),
+        value_name = "date|dur",
+        help = "Filter by file access time (older than)",
+        long_help
+    )]
+    pub accessed_before: Option<String>,
+
     /// Filter files by their user and/or group.
     /// Format: [(user|uid)][:(group|gid)]. Either side is optional.
     /// Precede either side with a '!' to exclude files instead.
